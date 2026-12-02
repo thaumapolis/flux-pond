@@ -2,7 +2,7 @@
 
 <!-- Front page image: tests/golden/idle-5s.png -->
 
-[![CI](https://github.com/thaumapolis/flux-pond/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thaumapolis/flux-pond/actions/workflows/ci.yml) **[▶ Play it live](https://raw.githack.com/thaumapolis/flux-pond/main/index.html)**
+[![CI](https://github.com/thaumapolis/flux-pond/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thaumapolis/flux-pond/actions/workflows/ci.yml) **[▶ Play it live](https://thaumapolis.github.io/flux-pond/)**
 
 A procedurally generated buoyant creature in a shallow, stratified trench that you steer with cursor pressure — and a toy about one specific emergent thing: **a body floating at a waterline**. It also gets hungry, and has to dive into the plankton layer to eat, which is the difference between a balloon that bobs and an animal with somewhere to be — and below the plankton band something bigger is sitting in the dark, which is what turns somewhere to be into a decision.
 
@@ -36,16 +36,16 @@ It is generated, and a test rebuilds it and compares bytes, so a stale `index.ht
 
 ### Live, from the repo
 
-**<https://raw.githack.com/thaumapolis/flux-pond/main/index.html>** runs the toy straight out of this repo — no build, no hosting — which works only because the page is one file that asks for nothing else. That it really is this file is worth checking rather than taking on faith:
+**<https://thaumapolis.github.io/flux-pond/>** runs the toy from this repository's own page on the org site — no build, nothing to install — which works only because the page is one file that asks for nothing else. That it really is this file is worth checking rather than taking on faith:
 
 ```bash
-curl -s https://raw.githack.com/thaumapolis/flux-pond/main/index.html | sha256sum
+curl -s https://thaumapolis.github.io/flux-pond/ | sha256sum
 sha256sum index.html                             # same digest
 ```
 
-Two things to expect. rawgithack puts a one-time **External Content Notice** in front of any HTML it proxies, with an *Open the page* button: the toy is behind that click, and it remembers. And it caches for about a minute, so a fresh push takes a moment to appear — `rawcdn.githack.com` is the edge-cached mirror of the same path, and a commit SHA instead of `main` gives a link that cannot move. It is somebody else's server, so it is a demo path; the file in this repo is the artifact.
+The page is published by [the front page's deploy](https://github.com/thaumapolis/thaumapolis.github.io), which copies this repo's committed `index.html` verbatim; that deploy runs on every push to the front page and once a day, so a push from the last few hours can still be behind. The file in this repo is the artifact.
 
-`raw.githubusercontent.com` will not work, and not for the usual reason: GitHub serves it as `text/plain` with `content-security-policy: default-src 'none'; sandbox`, and Chromium runs no script from it whatsoever — checked, no console errors, nothing booted. Stripping that is the whole job rawgithack exists to do.
+It is the org's own GitHub Pages, and that is the point. `raw.githubusercontent.com` will not work, and not for the usual reason: GitHub serves it as `text/plain` with `content-security-policy: default-src 'none'; sandbox`, and Chromium runs no script from it whatsoever — checked, no console errors, nothing booted. Pages serves these same bytes as `text/html` with no sandboxing header, and no interstitial in front of them.
 
 ## Controls
 
