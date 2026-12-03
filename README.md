@@ -43,7 +43,7 @@ curl -s https://thaumapolis.github.io/flux-pond/ | sha256sum
 sha256sum index.html                             # same digest
 ```
 
-The page is published by [the front page's deploy](https://github.com/thaumapolis/thaumapolis.github.io), which copies this repo's committed `index.html` verbatim; that deploy runs on every push to the front page and once a day, so a push from the last few hours can still be behind. The file in this repo is the artifact.
+The page is published by [the front page's deploy](https://github.com/thaumapolis/thaumapolis.github.io), which copies this repo's committed `index.html` verbatim; that deploy runs on every push to the front page  plus a best-effort scheduled run, so the copy on the wall can lag this repository, usually by hours and occasionally longer. The file in this repo is the artifact.
 
 It is the org's own GitHub Pages, and that is the point. `raw.githubusercontent.com` will not work, and not for the usual reason: GitHub serves it as `text/plain` with `content-security-policy: default-src 'none'; sandbox`, and Chromium runs no script from it whatsoever — checked, no console errors, nothing booted. Pages serves these same bytes as `text/html` with no sandboxing header, and no interstitial in front of them.
 
