@@ -1,6 +1,6 @@
 # Flux Pond
 
-<!-- Front page image: tests/golden/idle-5s.png -->
+<!-- Front page image: docs/card.png -->
 
 [![CI](https://github.com/thaumapolis/flux-pond/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thaumapolis/flux-pond/actions/workflows/ci.yml) **[▶ Play it live](https://thaumapolis.github.io/flux-pond/)**
 
@@ -8,9 +8,9 @@ A procedurally generated buoyant creature in a shallow, stratified trench that y
 
 It is a closed loop of point masses joined by springs, with real Archimedes buoyancy, drag, a floor, and a surface height field that the creature itself disturbs. Nothing about the motion is animated: swimming, breaching, skimming, bouncing off the floor and the wake you leave behind are all consequences of the same force law. Every creature is derived from a seed, so `?seed=...` reproduces one exactly.
 
-![A creature the colour of glacial ice, half out of the water at the surface of a dark trench, lit from above by shafts of sunlight. Below it and to the left, in the darker water, sits a much larger animal you have not met yet. The read-out at the left reports speed, depth, wetted fraction, strain, hunger, and how many it has eaten.](tests/golden/idle-5s.png)
+![A creature the colour of glacial ice, tilted where its own waterline crosses it, eye on the surface and tail fin above it. Below and to the left, in the darker water, a much larger animal with an amber eye is coming up under it. The read-out at the left reports speed, depth and hunger, and under `more` the wetted fraction the frame is posed at.](docs/card.png)
 
-*Seed 20261027: a specimen at the waterline, and the lurker waiting below the plankton band. The image is the `idle-5s` golden frame the test suite pins, so this picture is the thing under test.*
+*Seed 20261027, posed rather than picked: a pressed pull takes the animal down into the lurker's band, the pull is let go, and the frame is caught 3 s up the rise — 45 % wetted, the lurker 1.27 world units below it and still tracking. `tools/capture-card.mjs` paints it, at the 2:1 the organisation's front page cuts cards at, and refuses to write a frame whose numbers say otherwise.*
 
 ## Run it
 
@@ -150,13 +150,14 @@ These found every real bug listed under *Verified* below.
 | `lurker-2s` | 2 s of held press at full strength: depth 0.40, the lurker at arm's length, `fleeing` lit, `flights` 1 | the lurker at close range, and the counter that only the lurker moves |
 | `phone-5s` | 5 s at 390x844 with touch emulation | the phone layout, at the size the panels were not written for |
 
-Three of them, as recorded — `idle-5s` is the picture at the top of this page:
+Four of them, as recorded — the fifth, `phone-5s`, is shown under [With a thumb](#with-a-thumb) at the viewport it exists for:
 
+![Settled at the waterline, gliding, every panel where it belongs](tests/golden/idle-5s.png)
 ![The same creature 40 s later, nose down toward the plankton band, hunger at 72 %](tests/golden/hunt-40s.png)
 ![Held down by a pull toward the floor, stretched vertical, two phenomenon badges lit at once](tests/golden/tow-10s.png)
 ![A held press at full strength: depth 0.40, the lurker close enough to fill the left of the frame, `fleeing` lit and one flight counted](tests/golden/lurker-2s.png)
 
-A frame is made deterministic by pausing the loop, resetting the world and advancing a fixed number of fixed steps, so an image depends on the seed and not on how long the machine took to paint, and the read-out is refreshed for the frame rather than left at whatever the last 500 ms window painted. Comparison tolerates 3 % of pixels moved and a mean channel delta of 1.5, over everything except the boxes the DOM paints over the canvas.
+A frame is made deterministic by pausing the loop, resetting the world, zeroing the step accumulator and the pointer's pressure ramp, and advancing a fixed number of fixed steps, so an image depends on the seed and not on how long the machine took to paint, and the read-out is refreshed for the frame rather than left at whatever the last 500 ms window painted. The accumulator is what the zeroing is for: `step` drains it below one fixed step but never to nothing, so the leftover of however many real frames ran before the capture is worth up to 1/120 s of the pose — which is enough to move a body oscillating at the waterline from tilted to flat. Two runs of `tools/capture-card.mjs` now report the identical read-out; before it, the same recipe gave 45 % wetted and strain 0.19 against 41 % and 0.31. Comparison tolerates 3 % of pixels moved and a mean channel delta of 1.5, over everything except the boxes the DOM paints over the canvas.
 
 The text boxes — `#status`, `#phenomena`, `#hint`, `#buttons`, `#toast`, `#fatal` — are read from the live page in device pixels and excluded, because typography is the one thing this project cannot pin: it ships no fonts, so a machine with a different font set lays the same panels out differently. The first CI run is what proved the split worth making: four desktop frames failed at 5.4-6.2 % of pixels moved against the 3 % budget while the phone frame passed, and the diff map of the runner's own artifact showed the whole difference to be glyphs — the hint paragraph re-wrapped onto other lines, the read-out digits a pixel apart, and the trench underneath identical to the pixel.
 
@@ -168,7 +169,7 @@ tools/recapture-golden.sh               # ... and into tests/golden
 tools/readme-graphics.sh                # regenerate docs/lurker-near.png from them
 ```
 
-The README links the golden frames themselves rather than keeping a second copy of the same pixels; `docs/lurker-near.png` is the one image it carries that is not a frame, a crop so the lurker is legible at GitHub's rendered width, and `tools/readme-graphics.sh` is how it is made.
+The README links the golden frames themselves rather than keeping a second copy of the same pixels. Two images are not frames: `docs/lurker-near.png`, a crop so the lurker is legible at GitHub's rendered width, made by `tools/readme-graphics.sh`; and `docs/card.png` at the top, which is a pose the goldens deliberately do not pin — painted at 2:1 by `tools/capture-card.mjs`, because the front page cuts every card to that aspect and a 16:10 golden cropped into it loses the tail, the floor and the onboarding panel's bottom edge, and at 1024 px wide it is a picture the page has to magnify.
 
 That script runs Chromium **twice** on purpose: the first session records, the second compares against what the first left. Frames that agree across two sessions — different wall clocks, different frame rates, different `requestAnimationFrame` timing — are pinned to the seed rather than to the machine's mood. On this host two sessions agree to within 0.023 % of pixels on all four frames — the residual is the fps and counter digits, and a third run moved 0.006 % of one: the fps digits, the only number on screen that describes the machine instead of the seed. The last real source of drift was in the renderer rather than the test — the cursor ring pulsed off `Date.now()`, which is why everything the painter draws now depends on simulated time alone — and the 3 % budget is left as tolerance for antialiasing on other machines.
 

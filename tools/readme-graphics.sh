@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 #
-# Regenerate the one image the README carries that is not already a golden frame.
+# Regenerate docs/lurker-near.png, one of the two README images that is not a
+# golden frame.
 #
 #   tools/readme-graphics.sh
 #
 # The README links the pinned frames in tests/golden directly rather than keeping
-# a second copy of the same pixels in the repo. The exception is the lurker: in
-# the full 1024x640 frame it is a third of the width and reads as a smudge once
+# a second copy of the same pixels in the repo. The lurker is the exception here:
+# in the full 1024x640 frame it is a third of the width and reads as a smudge once
 # GitHub scales it down, so it is published once more, cut out and doubled.
+#
+# The other non-frame image, docs/card.png at the top of the README, is not a crop
+# of anything: tools/capture-card.mjs paints it at the front page's 2:1.
 #
 # ffmpeg because this host has neither ImageMagick nor Pillow. Run this after
 # tools/recapture-golden.sh if the crop window below ever stops matching the
